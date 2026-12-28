@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="color-scheme" content="light dark">
+  <title>Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1 class="brand-title">Tracker</h1>
+        <span id="events-today-badge" class="topbar-meta" title="Events recorded today"></span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="status-toggle" class="status-pill" type="button" aria-expanded="false" aria-controls="status-popover">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-label">Connecting…</span>
+        </button>
+
+        <button id="settings-toggle" class="icon-btn" type="button" title="Settings" aria-label="Open settings" aria-expanded="false" aria-controls="settings-drawer">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.65 1.85a.5.5 0 0 1 .49-.4h1.72a.5.5 0 0 1 .49.4l.22 1.11c.34.12.66.26.96.44l.94-.63a.5.5 0 0 1 .63.06l1.22 1.22a.5.5 0 0 1 .06.63l-.63.94c.18.3.32.62.44.96l1.11.22a.5.5 0 0 1 .4.49v1.72a.5.5 0 0 1-.4.49l-1.11.22c-.12.34-.26.66-.44.96l.63.94a.5.5 0 0 1-.06.63l-1.22 1.22a.5.5 0 0 1-.63.06l-.94-.63c-.3.18-.62.32-.96.44l-.22 1.11a.5.5 0 0 1-.49.4H7.14a.5.5 0 0 1-.49-.4l-.22-1.11a4.7 4.7 0 0 1-.96-.44l-.94.63a.5.5 0 0 1-.63-.06L2.68 12.1a.5.5 0 0 1-.06-.63l.63-.94a4.7 4.7 0 0 1-.44-.96l-1.11-.22a.5.5 0 0 1-.4-.49V7.14a.5.5 0 0 1 .4-.49l1.11-.22c.12-.34.26-.66.44-.96l-.63-.94a.5.5 0 0 1 .06-.63L3.9 2.68a.5.5 0 0 1 .63-.06l.94.63c.3-.18.62-.32.96-.44l.22-1.11Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+            <circle cx="8" cy="8" r="2.1" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Collector status popover -->
+      <div id="status-popover" class="status-popover" hidden role="region" aria-label="Helper and collector status">
+        <div class="popover-header">
+          <span class="popover-title">Helper status</span>
+          <span id="popover-version" class="mono muted-text"></span>
+        </div>
+        <div id="popover-summary" class="popover-summary"></div>
+        <div id="popover-collectors" class="collector-list"></div>
+        <div id="popover-datadir" class="popover-datadir mono muted-text"></div>
+      </div>
+    </header>
+
+    <!-- Global inline error bar -->
+    <div id="error-banner" class="banner banner-error" hidden role="alert">
+      <span id="error-text" class="banner-text"></span>
+      <button id="error-dismiss" class="text-btn" type="button">Dismiss</button>
+    </div>
+
+    <!-- Setup banner / screen when helper is disconnected -->
+    <section id="setup-banner" class="setup-panel" hidden aria-label="Helper setup">
+      <div class="setup-content">
+        <div class="setup-head">
+          <div>
+            <h2 class="setup-title">Background helper isn’t running</h2>
+            <p class="setup-desc">
+              Tracker needs a small privileged helper to observe process activity, permissions, sensors, and network traffic. macOS will ask for your administrator password once.
+            </p>
+          </div>
+          <div class="setup-actions">
+            <button id="btn-install-helper" class="btn btn-primary" type="button">Install background service</button>
+            <button id="btn-start-session" class="btn btn-secondary" type="button">Start for this session</button>
+          </div>
+        </div>
+        <div id="setup-collectors" class="collector-grid"></div>
+      </div>
+    </section>
+
+    <!-- Full Disk Access notice -->
+    <section id="fda-banner" class="banner banner-warning" hidden aria-label="Full Disk Access required">
+      <div class="banner-content">
+        <div class="banner-text">
+          <strong>Full Disk Access required</strong>
+          <span> to read permission prompts and protected app files. Add this path in System Settings:</span>
+          <code id="fda-path" class="inline-code mono"></code>
+        </div>
+      </div>
+      <div class="banner-actions">
+        <button id="btn-fda-reveal" class="btn btn-sm btn-ghost" type="button" hidden>Reveal</button>
+        <button id="btn-fda-open" class="btn btn-sm btn-secondary" type="button">Open Full Disk Access</button>
+      </div>
+    </section>
+
+    <!-- Main two-pane workspace -->
+    <main class="workspace">
+      <!-- Left pane: app list + live feed -->
+      <aside class="sidebar" aria-label="Applications">
+        <div class="sidebar-controls">
+          <div class="segmented" role="group" aria-label="Time window" id="window-selector"></div>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <input id="search-input" class="search-input" type="search" placeholder="Filter apps…" autocomplete="off" spellcheck="false" aria-label="Filter applications">
+            <button id="search-clear" class="search-clear" type="button" hidden aria-label="Clear search">×</button>
+          </div>
+
+          <div class="sidebar-filter-row">
+            <label class="toggle-label">
+              <input id="flagged-only" type="checkbox">
+              <span>Show only flagged</span>
+            </label>
+            <span id="app-count" class="muted-text tabular"></span>
+          </div>
+        </div>
+
+        <div id="app-list" class="app-list" role="listbox" aria-label="Tracked applications"></div>
+
+        <!-- Compact live feed -->
+        <section class="live-feed" aria-label="Live activity">
+          <button id="live-toggle" class="live-header" type="button" aria-expanded="true" aria-controls="live-list">
+            <span class="live-header-left">
+              <span id="live-dot" class="live-dot"></span>
+              <span>Live</span>
+              <span id="live-count" class="muted-text tabular"></span>
+            </span>
+            <span id="live-chevron" class="chevron" aria-hidden="true">▾</span>
+          </button>
+          <div id="live-list" class="live-list"></div>
+        </section>
+      </aside>
+
+      <!-- Right pane: selected app detail -->
+      <section class="detail-pane" aria-label="Application details">
+        <div id="detail-empty" class="empty-state">
+          <p class="empty-title">Select an application</p>
+          <p class="empty-desc">Choose an app on the left to inspect its activity timeline, unusual behaviors, and network usage.</p>
+        </div>
+
+        <div id="detail-content" class="detail-content" hidden>
+          <div class="detail-header">
+            <div class="detail-title-row">
+              <div class="detail-identity">
+                <div class="detail-name-row">
+                  <span id="detail-severity-dot" class="severity-dot severity-dot-lg"></span>
+                  <h2 id="detail-name" class="detail-name"></h2>
+                  <span id="detail-learning-tag" class="pill pill-subtle" hidden>learning</span>
+                  <span id="detail-deep-tag" class="pill pill-accent" hidden>deep mode</span>
+                  <span id="detail-apple-tag" class="pill pill-subtle" hidden>Apple</span>
+                </div>
+                <div class="detail-path-row">
+                  <span id="detail-path" class="detail-path mono muted-text"></span>
+                  <button id="btn-reveal-app" class="inline-link" type="button" hidden>Reveal</button>
+                </div>
+              </div>
+
+              <div class="detail-traffic-wrap">
+                <div class="traffic-stats tabular">
+                  <span class="traffic-stat">
+                    <span class="muted-text">Out</span>
+                    <strong id="detail-bytes-out">0 B</strong>
+                  </span>
+                  <span class="traffic-stat">
+                    <span class="muted-text">In</span>
+                    <strong id="detail-bytes-in">0 B</strong>
+                  </span>
+                </div>
+                <div id="traffic-sparkline" class="sparkline-box" aria-label="Network traffic sparkline"></div>
+              </div>
+            </div>
+
+            <div class="detail-meta-row tabular">
+              <span><span class="muted-text">First seen</span> <span id="detail-first-seen"></span></span>
+              <span><span class="muted-text">Last seen</span> <span id="detail-last-seen"></span></span>
+              <span><span class="muted-text">Retention</span> <span id="detail-retention"></span></span>
+              <span id="detail-novel-wrap" hidden><span class="pill pill-novel" id="detail-novel-count"></span></span>
+            </div>
+
+            <div class="detail-actions">
+              <div class="action-group">
+                <label class="inline-field">
+                  <span class="field-label">Retention</span>
+                  <select id="app-retention-select" class="select select-sm"></select>
+                </label>
+
+                <button id="btn-export-json" class="btn btn-sm btn-ghost" type="button">Export JSON</button>
+                <button id="btn-export-csv" class="btn btn-sm btn-ghost" type="button">Export CSV</button>
+              </div>
+
+              <div class="action-group">
+                <button id="btn-ignore-app" class="btn btn-sm btn-ghost" type="button">Ignore app</button>
+                <button id="btn-clear-app" class="btn btn-sm btn-danger-ghost" type="button">Clear history</button>
+              </div>
+            </div>
+
+            <div class="deep-mode-row">
+              <label class="switch-row">
+                <input id="deep-mode-toggle" type="checkbox" class="switch-input">
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-label">Deep mode</span>
+              </label>
+              <span class="deep-warning">Injects Frida into this app to capture outgoing plaintext; protected apps may require SIP disabled.</span>
+            </div>
+
+            <div id="detail-notice" class="detail-notice" hidden>
+              <span id="detail-notice-text"></span>
+              <button id="detail-notice-action" class="inline-link" type="button" hidden></button>
+              <button id="detail-notice-dismiss" class="notice-close" type="button" aria-label="Dismiss">×</button>
+            </div>
+          </div>
+
+          <!-- Filter bar -->
+          <div class="filter-bar">
+            <div id="category-chips" class="chip-strip" role="group" aria-label="Filter by category"></div>
+            <label class="inline-field severity-filter">
+              <span class="field-label">Severity</span>
+              <select id="min-severity-select" class="select select-sm"></select>
+            </label>
+          </div>
+
+          <!-- Timeline -->
+          <div id="timeline-scroll" class="timeline-scroll">
+            <div id="timeline" class="timeline"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings slide-over drawer -->
+    <div id="settings-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="settings-drawer" class="settings-drawer" hidden aria-label="Settings" role="dialog" aria-modal="true">
+      <div class="drawer-header">
+        <h2 class="drawer-title">Settings</h2>
+        <button id="settings-close" class="icon-btn" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <form id="settings-form" class="drawer-body">
+        <div class="settings-section">
+          <h3 class="settings-heading">History &amp; Detection</h3>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label class="setting-label" for="set-retention">Global retention</label>
+              <span class="setting-hint">Default days of history kept per app.</span>
+            </div>
+            <select id="set-retention" class="select"></select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label class="setting-label" for="set-learning-days">Learning period (days)</label>
+              <span class="setting-hint">Days before first-time behaviors are flagged NEW.</span>
+            </div>
+            <input id="set-learning-days" class="input input-num" type="number" min="0" max="30" step="1">
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label class="setting-label" for="set-large-upload">Large upload alert (MB/min)</label>
+              <span class="setting-hint">Per-minute outgoing threshold flagged as notable.</span>
+            </div>
+            <input id="set-large-upload" class="input input-num" type="number" min="1" max="10000" step="1">
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label class="setting-label" for="set-hide-apple">Hide Apple apps</label>
+              <span class="setting-hint">Omit platform binaries from the app list.</span>
+            </div>
+            <label class="switch-row switch-only">
+              <input id="set-hide-apple" type="checkbox" class="switch-input">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-heading">Notifications</h3>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label class="setting-label" for="set-notify-min">Minimum severity</label>
+              <span class="setting-hint">Notify for any event at or above this level.</span>
+            </div>
+            <select id="set-notify-min" class="select"></select>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-copy">
+              <label class="setting-label" for="set-notify-novel">Unusual (NEW) threshold</label>
+              <span class="setting-hint">Notify for first-time behaviors at or above this level.</span>
+            </div>
+            <select id="set-notify-novel" class="select"></select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-heading">Deep mode</h3>
+
+          <div class="setting-row setting-row-stack">
+            <div class="setting-copy">
+              <label class="setting-label" for="set-frida-python">Frida Python path</label>
+              <span class="setting-hint">Optional path to python3 with the <code class="inline-code mono">frida</code> module installed.</span>
+            </div>
+            <input id="set-frida-python" class="input mono" type="text" placeholder="/usr/local/bin/python3" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="settings-section" id="ignored-apps-section">
+          <h3 class="settings-heading">Ignored apps</h3>
+          <div id="ignored-apps-list" class="ignored-list"></div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-heading">Background helper</h3>
+          <div id="settings-helper-info" class="setting-hint" style="margin-bottom: 10px;"></div>
+          <div class="helper-actions">
+            <button id="btn-settings-install" class="btn btn-sm btn-secondary" type="button" hidden>Install service</button>
+            <button id="btn-settings-session" class="btn btn-sm btn-ghost" type="button" hidden>Start for session</button>
+            <button id="btn-uninstall-helper" class="btn btn-sm btn-danger-ghost" type="button">Uninstall helper</button>
+          </div>
+        </div>
+
+        <div class="drawer-footer">
+          <span id="settings-feedback" class="settings-feedback"></span>
+          <div class="drawer-footer-actions">
+            <button id="settings-cancel" class="btn btn-ghost" type="button">Close</button>
+            <button id="settings-save" class="btn btn-primary" type="submit">Save changes</button>
+          </div>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Custom confirm modal -->
+    <div id="confirm-backdrop" class="modal-backdrop" hidden>
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <h3 id="confirm-title" class="modal-title"></h3>
+        <p id="confirm-message" class="modal-message"></p>
+        <div class="modal-actions">
+          <button id="confirm-cancel" class="btn btn-ghost" type="button">Cancel</button>
+          <button id="confirm-ok" class="btn btn-danger" type="button">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="mock-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "tracker",
+  "productName": "Tracker",
+  "version": "0.1.0",
+  "description": "Per-app macOS activity monitor: hardware ID checks, security posture checks, permissions, camera/mic, peripherals, port scans, persistence and network activity, with 3/7-day history.",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "start": "electron .",
+    "helper:session": "sudo ELECTRON_RUN_AS_NODE=1 TRACKER_UID=$(id -u) TRACKER_HOME=$HOME TRACKER_MODE=session \"$(node scripts/electron-path.js)\" src/helper/index.js",
+    "helper:install": "sudo bash scripts/install-helper.sh \"$(id -u)\" \"$HOME\"",
+    "helper:uninstall": "sudo bash scripts/uninstall-helper.sh",
+    "dist": "electron-builder --mac",
+    "check": "node scripts/check.js"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.tracker.app",
+    "productName": "Tracker",
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        "dir"
+      ]
+    },
+    "files": [
+      "src/**/*",
+      "scripts/**/*",
+      "package.json"
+    ],
+    "asar": false
+  }
+}
