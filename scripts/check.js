@@ -130,7 +130,7 @@ test('login item creation is persistence', () => {
 });
 
 console.log('storage + retention');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tracker-check-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aptrack-check-'));
 const finding = (key, sev = 'high') => ({ category: 'hardware_id', severity: sev, title: 't', detail: 'd', dedupKey: key });
 let store = new Store(tmp);
 

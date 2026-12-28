@@ -1,8 +1,8 @@
 {
-  "name": "tracker",
-  "productName": "Tracker",
+  "name": "aptrack",
+  "productName": "Aptrack",
   "version": "0.1.0",
-  "description": "Per-app macOS activity monitor: hardware ID checks, security posture checks, permissions, camera/mic, peripherals, port scans, persistence and network activity, with 3/7-day history.",
+  "description": "Aptrack makes the invisible visible: a local, per-app macOS monitor that shows what every desktop app checks, reads, requests and sends - hardware IDs, security settings, permissions, camera/mic, peripherals, port scans, persistence and network traffic.",
   "main": "src/main/main.js",
   "private": true,
   "license": "MIT",
@@ -20,8 +20,8 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "dev.tracker.app",
-    "productName": "Tracker",
+    "appId": "dev.aptrack.app",
+    "productName": "Aptrack",
     "mac": {
       "category": "public.app-category.utilities",
       "target": [

@@ -1,10 +1,10 @@
 #!/bin/bash
-# Installs the Tracker helper as a LaunchDaemon (runs as root, starts at boot).
+# Installs the Aptrack helper as a LaunchDaemon (runs as root, starts at boot).
 #
 # Usage (as root): install-helper.sh <uid> [home] [runtime.app] [project-root]
 #   uid          console user who may talk to the helper (socket owner)
 #   home         that user's home (lets deep mode find `pip3 install --user frida`)
-#   runtime.app  Electron.app (dev) or Tracker.app (packaged) to run the helper with
+#   runtime.app  Electron.app (dev) or Aptrack.app (packaged) to run the helper with
 #   project-root folder containing package.json and src/
 #
 # Everything that runs as root is COPIED to a root-owned folder, so nothing in
@@ -31,10 +31,10 @@ if [ ! -d "$RUNTIME_APP" ]; then
   exit 1
 fi
 
-BASE="/Library/Application Support/Tracker"
-LABEL="dev.tracker.helper"
+BASE="/Library/Application Support/Aptrack"
+LABEL="dev.aptrack.helper"
 PLIST="/Library/LaunchDaemons/$LABEL.plist"
-LOG_DIR="/Library/Logs/Tracker"
+LOG_DIR="/Library/Logs/Aptrack"
 
 echo "==> Stopping any running helper"
 launchctl bootout "system/$LABEL" 2>/dev/null || true
@@ -92,7 +92,7 @@ launchctl kickstart -k "system/$LABEL" || true
 
 cat <<EOF
 
-Tracker helper installed and running.
+Aptrack helper installed and running.
 
 ONE MORE STEP (required for process/file monitoring):
   System Settings → Privacy & Security → Full Disk Access → "+" → add:

@@ -316,7 +316,7 @@
     const fdaBanner = $('fda-banner');
     fdaBanner.hidden = !st.needsFullDiskAccess;
     if (st.needsFullDiskAccess) {
-      $('fda-path').textContent = st.fullDiskAccessPath || 'Tracker Helper';
+      $('fda-path').textContent = st.fullDiskAccessPath || 'Aptrack Helper';
       $('btn-fda-reveal').hidden = !st.fullDiskAccessPath;
     }
 
@@ -1353,7 +1353,7 @@
       const btn = e.currentTarget;
       const ok = await openConfirm({
         title: 'Uninstall background helper?',
-        message: 'Tracker will stop monitoring system activity until you start or reinstall the helper again.',
+        message: 'Aptrack will stop monitoring system activity until you start or reinstall the helper again.',
         confirmLabel: 'Uninstall',
         danger: true,
       });

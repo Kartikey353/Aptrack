@@ -109,7 +109,7 @@ function updateTray() {
   if (!tray) return;
   const connected = client.connected;
   tray.setTitle(connected ? (alertCount ? `◉ ${alertCount}` : '◉') : '◉ !');
-  tray.setToolTip(connected ? `Tracker — ${alertCount} alerts` : 'Tracker — helper not running');
+  tray.setToolTip(connected ? `Aptrack — ${alertCount} alerts` : 'Aptrack — helper not running');
 }
 
 function createTray() {
@@ -117,7 +117,7 @@ function createTray() {
   tray = new Tray(nativeImage.createEmpty());
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: 'Show Tracker', click: showWindow },
+      { label: 'Show Aptrack', click: showWindow },
       {
         label: 'Clear alert count',
         click: () => {
@@ -126,7 +126,7 @@ function createTray() {
         },
       },
       { type: 'separator' },
-      { label: 'Quit Tracker (helper keeps running)', click: () => app.exit(0) },
+      { label: 'Quit Aptrack (helper keeps running)', click: () => app.exit(0) },
     ]),
   );
   tray.on('click', showWindow);
@@ -140,7 +140,7 @@ function createWindow() {
     height: 760,
     minWidth: 880,
     minHeight: 560,
-    title: 'Tracker',
+    title: 'Aptrack',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, '..', 'preload', 'preload.js'),
@@ -183,7 +183,7 @@ async function exportApp({ appId, format }) {
   const data = await client.request('exportData', { appId }, 60000);
   const safeName = String((data.app && data.app.appName) || appId).replace(/[^\w.-]+/g, '_').slice(0, 60);
   const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-  const file = path.join(app.getPath('downloads'), `tracker-${safeName}-${stamp}.${format === 'csv' ? 'csv' : 'json'}`);
+  const file = path.join(app.getPath('downloads'), `aptrack-${safeName}-${stamp}.${format === 'csv' ? 'csv' : 'json'}`);
   if (format === 'csv') {
     const cols = ['time', 'lastTime', 'count', 'severity', 'category', 'title', 'detail', 'unusual', 'pid', 'source'];
     const rows = [cols.join(',')];
@@ -270,7 +270,7 @@ ipcMain.handle('tracker:invoke', async (event, method, params) => {
 app.on('second-instance', showWindow);
 
 app.whenReady().then(() => {
-  app.setName('Tracker');
+  app.setName('Aptrack');
   client.start();
   createTray();
   createWindow();

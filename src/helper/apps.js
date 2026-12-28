@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, execFile } = require('child_process');
 
-const SELF = { appId: '__self__', appName: 'Tracker', appPath: null, isApple: false, self: true };
+const SELF = { appId: '__self__', appName: 'Aptrack', appPath: null, isApple: false, self: true };
 
 const pidApp = new Map(); // pid -> app
 const bundleCache = new Map(); // bundlePath -> app
@@ -18,9 +18,10 @@ const exitTimers = new Map();
 const pendingPidLookups = new Map();
 
 const SELF_PATH_HINTS = [
-  '/Library/Application Support/Tracker/runtime/',
-  `${path.sep}Tracker${path.sep}node_modules${path.sep}electron${path.sep}`,
-  '/Tracker.app/',
+  '/Library/Application Support/Aptrack/runtime/',
+  `${path.sep}Tracker${path.sep}node_modules${path.sep}electron${path.sep}`, // project folder name
+  `${path.sep}Aptrack${path.sep}node_modules${path.sep}electron${path.sep}`,
+  '/Aptrack.app/',
 ];
 
 pidApp.set(process.pid, SELF);
@@ -48,7 +49,7 @@ function appFromBundle(bundlePath) {
   const info = readInfoPlist(bundlePath);
   const bundleId = info.CFBundleIdentifier || null;
   const name = info.CFBundleDisplayName || info.CFBundleName || path.basename(bundlePath, '.app');
-  const isSelf = SELF_PATH_HINTS.some((h) => bundlePath.includes(h)) || bundleId === 'dev.tracker.app';
+  const isSelf = SELF_PATH_HINTS.some((h) => bundlePath.includes(h)) || bundleId === 'dev.aptrack.app';
   const app = isSelf
     ? SELF
     : {

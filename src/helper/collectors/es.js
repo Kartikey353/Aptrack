@@ -250,7 +250,7 @@ function start(ctx) {
         lastStderr = (lastStderr + chunk).slice(-2000);
         if (/NOT_PERMITTED|not permitted|Full Disk Access|TCC/i.test(chunk)) {
           status.setFda(true, ctx.runtimeAppPath);
-          status.set('es', 'error', 'Needs Full Disk Access for the Tracker helper runtime.');
+          status.set('es', 'error', 'Needs Full Disk Access for the Aptrack helper runtime.');
         } else if (/NOT_PRIVILEGED|root/i.test(chunk)) {
           status.set('es', 'error', 'eslogger must run as root.');
         }

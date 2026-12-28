@@ -1,5 +1,5 @@
 'use strict';
-// Tracker privileged helper. Runs as root (LaunchDaemon or one-off session),
+// Aptrack privileged helper. Runs as root (LaunchDaemon or one-off session),
 // collects activity, classifies it, stores it, and serves the Electron UI.
 //
 // Run with the Electron binary in Node mode:
@@ -21,13 +21,13 @@ const deep = require('./collectors/deep');
 const pkg = require('../../package.json');
 
 if (typeof process.getuid === 'function' && process.getuid() !== 0) {
-  console.error('Tracker helper must run as root (it uses eslogger, tcpdump and nettop).');
+  console.error('Aptrack helper must run as root (it uses eslogger, tcpdump and nettop).');
   process.exit(1);
 }
 
-const BASE = process.env.TRACKER_BASE || '/Library/Application Support/Tracker';
+const BASE = process.env.TRACKER_BASE || '/Library/Application Support/Aptrack';
 const DATA_DIR = path.join(BASE, 'data');
-const SOCKET = process.env.TRACKER_SOCKET || path.join(BASE, 'run', 'tracker.sock');
+const SOCKET = process.env.TRACKER_SOCKET || path.join(BASE, 'run', 'aptrack.sock');
 const MODE = process.env.TRACKER_MODE === 'daemon' ? 'daemon' : 'session';
 const OWNER_UID = process.env.TRACKER_UID ? Number(process.env.TRACKER_UID) : null;
 const RUNTIME_APP = apps.outerBundle(process.execPath) || process.execPath;
@@ -36,7 +36,7 @@ fs.mkdirSync(BASE, { recursive: true, mode: 0o755 });
 fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
 status.fullDiskAccessPath = RUNTIME_APP;
 
-log.info(`Tracker helper ${pkg.version} starting (mode=${MODE}, uid=${OWNER_UID}, runtime=${RUNTIME_APP})`);
+log.info(`Aptrack helper ${pkg.version} starting (mode=${MODE}, uid=${OWNER_UID}, runtime=${RUNTIME_APP})`);
 
 const store = new Store(DATA_DIR, { ownerUid: OWNER_UID });
 

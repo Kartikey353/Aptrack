@@ -43,5 +43,5 @@ KEEPALIVE=$!
 trap 'kill $KEEPALIVE 2>/dev/null; cleanup' EXIT INT TERM
 
 sleep 2
-echo "==> Starting Tracker UI"
+echo "==> Starting Aptrack UI"
 "$ELECTRON" "$ROOT"

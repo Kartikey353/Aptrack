@@ -395,9 +395,9 @@
     helperMode: startInSetup ? 'none' : 'daemon',
     collectors: buildCollectors(!startInSetup),
     needsFullDiskAccess: startNeedsFda,
-    fullDiskAccessPath: startNeedsFda ? '/Library/PrivilegedHelperTools/com.tracker.helper' : null,
+    fullDiskAccessPath: startNeedsFda ? '/Library/PrivilegedHelperTools/com.aptrack.helper' : null,
     eventsToday: events.filter((e) => e.ts >= now - DAY).length,
-    dataDir: '/Library/Application Support/Tracker',
+    dataDir: '/Library/Application Support/Aptrack',
     version: '0.1.0-mock',
   };
 
@@ -652,7 +652,7 @@
     exportApp: ({ appId, format }) => {
       const app = appMap.get(appId);
       const safeName = (app ? app.appName : appId).replace(/[^a-z0-9-_]+/gi, '-').toLowerCase();
-      return delay({ path: `/Users/alex/Downloads/tracker-${safeName}.${format}` }, 120);
+      return delay({ path: `/Users/alex/Downloads/aptrack-${safeName}.${format}` }, 120);
     },
 
     deepStart: ({ appId }) => {

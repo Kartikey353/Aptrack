@@ -4,7 +4,7 @@
 const net = require('net');
 const { EventEmitter } = require('events');
 
-const DEFAULT_SOCKET = '/Library/Application Support/Tracker/run/tracker.sock';
+const DEFAULT_SOCKET = '/Library/Application Support/Aptrack/run/aptrack.sock';
 
 class HelperClient extends EventEmitter {
   constructor(socketPath = process.env.TRACKER_SOCKET || DEFAULT_SOCKET) {

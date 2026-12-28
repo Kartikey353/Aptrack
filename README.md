@@ -1,19 +1,45 @@
-# Tracker
+# Aptrack
 
-A per-app activity monitor for macOS. Tracker shows, live and per application,
-what desktop apps do on your Mac behind your back: reading hardware IDs,
-checking your security settings, asking for permissions, turning on the camera
-or mic, opening keyboards and mice, scanning ports, installing startup items,
-and talking to the network. It keeps 1, 3, 7 or 14 days of history per app.
+**See what your apps are doing on your Mac.**
 
-Everything stays on your Mac. Nothing is uploaded anywhere.
+Your Mac runs more software than ever that acts on its own. AI assistants read
+your screen, files and clipboard. AI coding agents run shell commands for you.
+"Free" apps fingerprint your hardware so they can follow you across reinstalls.
+Anti-cheat and proctoring tools scan your processes and ports. And supply-chain
+attacks hide malicious code inside apps and packages you already trust.
 
-![Tracker showing per-app permission checks, network activity and a live feed](docs/screenshot.png)
+Almost none of this shows up anywhere you can see it. macOS asks you before an
+app uses the camera, but it doesn't tell you when an app reads your serial
+number, checks whether FileVault is on, counts the keyboards you have plugged
+in, lists every process you're running, scans ports on your local network, or
+quietly adds itself to your startup items.
+
+**Aptrack shows you.** It watches every desktop app on your Mac and lists, per
+app and in plain English, what it checked, read, requested and sent:
+
+- **Hardware identity:** serial number, hardware UUID, MAC address, disk IDs
+- **Security posture:** FileVault, SIP, Gatekeeper, firewall and MDM checks
+- **Permissions:** camera, microphone, screen recording, accessibility, input monitoring, contacts, photos, Full Disk Access
+- **Sensors:** camera, mic and location turning on and off
+- **Peripherals:** keyboards, mice, USB and Bluetooth devices being opened or counted
+- **Snooping:** listing your processes and windows, reading the clipboard, reaching into Keychain, browser cookies, `~/.ssh` and Messages
+- **Persistence and injection:** startup items, launch agents, attaching to or injecting into other apps
+- **Network:** where each app connects, how much it uploads, contact with devices on your network, and port scans
+- **Before encryption** (deep mode): the data an app is about to send, flagged when it contains your hardware identifiers
+
+Aptrack learns what each app normally does. When an app starts doing something
+new, it flags it and sends you a notification. It keeps 1, 3, 7 or 14 days of
+searchable history per app, which you can export as JSON or CSV.
+
+Everything stays on your Mac. Aptrack has no account, no cloud service and no
+telemetry, and it is open source, so you can check exactly what it does.
+
+![Aptrack showing per-app permission checks, network activity and a live feed](docs/screenshot.png)
 
 ## Quick start (dev mode, nothing installed)
 
 ```zsh
-git clone <this repo> Tracker && cd Tracker
+git clone <this repo> Aptrack && cd Aptrack
 npm run dev
 ```
 
@@ -21,8 +47,8 @@ npm run dev
 
 1. On first run, installs dependencies and downloads Electron.
 2. Asks for your Mac password once. The monitoring helper needs root.
-3. Starts the helper (logs appear in the terminal with a `[helper]` prefix) and opens the Tracker window.
-4. Quitting Tracker (⌘Q, or **Quit** in the ◉ menu-bar item) or pressing Ctrl+C stops the helper.
+3. Starts the helper (logs appear in the terminal with a `[helper]` prefix) and opens the Aptrack window.
+4. Quitting Aptrack (⌘Q, or **Quit** in the ◉ menu-bar item) or pressing Ctrl+C stops the helper.
 
 ### One-time permission
 
@@ -57,7 +83,7 @@ from the app's **Start for this session** button.
 | Data storage | Where an app writes (Application Support, Caches) | ES write |
 | **Deep mode** (optional) | Silent hardware reads through the IOKit API, counting keyboards/mice, `sysctl`, Keychain queries, listing other apps' windows, and **outgoing data before TLS encryption**, flagged when it contains your serial, UUID, MAC or computer name (raw or hashed) | Frida, per app, on request |
 
-**Unusual behaviour.** For the first *learning days* (default 3), Tracker learns
+**Unusual behaviour.** For the first *learning days* (default 3), Aptrack learns
 what each app normally does. After that, anything an app has never done before
 is tagged **NEW** and triggers a notification.
 
@@ -78,11 +104,11 @@ medium severity or above also notifies. Both thresholds are in Settings.
 - **Settings** (gear icon): global retention, learning days, notification
   thresholds, large-upload threshold, hiding Apple apps, Frida's Python path.
 
-Closing the window keeps Tracker in the menu bar (◉).
+Closing the window keeps Aptrack in the menu bar (◉).
 
 ## Deep mode
 
-Select an app, turn on **Deep mode**, and Tracker injects Frida hooks into the
+Select an app, turn on **Deep mode**, and Aptrack injects Frida hooks into the
 app's running processes.
 
 ```zsh
@@ -92,7 +118,7 @@ pip3 install frida      # once
 - If Python with Frida isn't at `/opt/homebrew/bin/python3`, `/usr/local/bin/python3`
   or `/usr/bin/python3`, set its path in Settings.
 - Apps signed with the hardened runtime (most notarized apps) and Apple apps
-  refuse injection unless SIP is disabled. Tracker tells you when attaching fails.
+  refuse injection unless SIP is disabled. Aptrack tells you when attaching fails.
 - Injection changes the target process. Use it to investigate an app, not all the time.
 
 ## Optional: run as a background service
@@ -107,11 +133,11 @@ sudo bash scripts/uninstall-helper.sh --purge  # also delete history and logs
 ```
 
 The installer copies the runtime and helper code into the root-owned folder
-`/Library/Application Support/Tracker/`, so nothing in your user-writable project
+`/Library/Application Support/Aptrack/`, so nothing in your user-writable project
 folder runs as root. Afterwards, add
-`/Library/Application Support/Tracker/runtime/Electron.app` to Full Disk Access
+`/Library/Application Support/Aptrack/runtime/Electron.app` to Full Disk Access
 (⌘⇧G in the file picker), then run
-`sudo launchctl kickstart -k system/dev.tracker.helper`.
+`sudo launchctl kickstart -k system/dev.aptrack.helper`.
 
 ## Commands
 
@@ -122,20 +148,20 @@ folder runs as root. Afterwards, add
 | `npm run helper:session` | Helper only, in the foreground (Ctrl+C to stop) |
 | `npm run helper:install` / `helper:uninstall` | Background service |
 | `npm run check` | Offline logic self-check (no root, starts nothing) |
-| `npm run dist` | Build `Tracker.app` with electron-builder |
+| `npm run dist` | Build `Aptrack.app` with electron-builder |
 
 ## Where data lives
 
 | Path | Contents |
 |---|---|
-| `/Library/Application Support/Tracker/data/events/YYYY-MM-DD.jsonl` | Events (root-only, mode 0600) |
-| `/Library/Application Support/Tracker/data/traffic/` | Bytes per app per minute |
-| `/Library/Application Support/Tracker/data/baseline.json` | What each app normally does |
-| `/Library/Application Support/Tracker/data/settings.json` | Settings |
-| `/Library/Logs/Tracker/helper.log` | Helper log (background service) |
+| `/Library/Application Support/Aptrack/data/events/YYYY-MM-DD.jsonl` | Events (root-only, mode 0600) |
+| `/Library/Application Support/Aptrack/data/traffic/` | Bytes per app per minute |
+| `/Library/Application Support/Aptrack/data/baseline.json` | What each app normally does |
+| `/Library/Application Support/Aptrack/data/settings.json` | Settings |
+| `/Library/Logs/Aptrack/helper.log` | Helper log (background service) |
 
 Pruning runs hourly using the global or per-app retention. To wipe everything:
-`sudo rm -rf "/Library/Application Support/Tracker"`.
+`sudo rm -rf "/Library/Application Support/Aptrack"`.
 
 ## Architecture
 

@@ -1,5 +1,5 @@
 'use strict';
-// Minimal logger. stdout/stderr go to /Library/Logs/Tracker/helper.log when run by launchd.
+// Minimal logger. stdout/stderr go to /Library/Logs/Aptrack/helper.log when run by launchd.
 
 function stamp() {
   return new Date().toISOString();

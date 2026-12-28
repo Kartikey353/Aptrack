@@ -163,7 +163,7 @@ const FILE_RULES = [
   { abs: '/private/var/db/SystemPolicyConfiguration/', category: 'security_posture', severity: 'high', title: 'Read system security policy database', key: 'syspolicy-db' },
   { abs: '/private/var/db/ConfigurationProfiles/', category: 'security_posture', severity: 'high', title: 'Read MDM configuration profiles', key: 'mdm-profiles' },
   { abs: '/private/var/db/dslocal/', category: 'process_snooping', severity: 'high', title: 'Read local user account database', key: 'dslocal' },
-  { abs: '/Library/Application Support/Tracker/', category: 'system', severity: 'high', title: 'Accessed Tracker\'s own data', key: 'tracker-data' },
+  { abs: '/Library/Application Support/Aptrack/', category: 'system', severity: 'high', title: 'Accessed Aptrack\'s own data', key: 'aptrack-data' },
 ];
 
 /** Quick substring test used to drop irrelevant file events before JSON parsing. */
@@ -172,7 +172,7 @@ const FILE_PREFILTER = [
   '_history', 'Chrome', 'BraveSoftware', 'Microsoft Edge', '/Arc/', 'Firefox', '/Safari/', '/Cookies/',
   '/Messages/', '/Mail/', 'AddressBook', '/Calendars/', 'apple.notes', 'Photos Library', 'com.apple.TCC',
   'LaunchAgents', 'LaunchDaemons', 'StartupItems', '.zshrc', '.bash_profile', '.zprofile', '/etc/hosts',
-  'SystemConfiguration', 'SystemPolicyConfiguration', 'ConfigurationProfiles', 'dslocal', 'Tracker',
+  'SystemConfiguration', 'SystemPolicyConfiguration', 'ConfigurationProfiles', 'dslocal', 'Aptrack',
   '/Application Support/', '/Caches/',
 ];
 
@@ -195,7 +195,7 @@ function classifyFile(filePath, op, app) {
     if (r.key === 'messages' && app && app.bundleId === 'com.apple.MobileSMS') return null;
     if (r.key === 'mail' && app && app.bundleId === 'com.apple.mail') return null;
     if (r.key === 'browser-safari' && app && app.bundleId === 'com.apple.Safari') return null;
-    if (r.key === 'tracker-data' && app && app.self) return null;
+    if (r.key === 'aptrack-data' && app && app.self) return null;
     return {
       category: r.category,
       severity: r.severity,
